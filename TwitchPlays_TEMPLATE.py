@@ -59,13 +59,47 @@ else:
     t = TwitchPlays_Connection.YouTube()
     t.youtube_connect(YOUTUBE_CHANNEL_ID, YOUTUBE_STREAM_URL)
 
+commandsToActionsDictionary = {
+    "left": {
+        "actions": [[HoldAndReleaseKey, A, 2]],
+    },
+    "right": {
+        "actions": [[HoldAndReleaseKey, D, 2]],
+    },
+    "drive": {
+        "actions": [[ReleaseKey, S], [HoldKey, W]]
+    },
+    "reverse": {
+        "actions": [[ReleaseKey, W], [HolKey, S]]
+    },
+    "stop": {
+      "actions": [
+          [
+              ReleaseKey,
+              W
+          ],
+          [
+              ReleaseKey,
+              S
+          ]
+    },
+    "brake": {
+       "actions": [[HoldAndReleaseKey, SPACE, 0.7]]
+    },
+     "shoot": {
+       "actions": [[HoldAndReleaseKey, SPACE, 0.7]]
+    }
+}
 def handle_message(message):
     try:
         msg = message['message'].lower()
         username = message['username'].lower()
-
+        
         print("Got this message from " + username + ": " + msg)
 
+
+        def msgToHoldKey(msg):
+            
         # Now that you have a chat message, this is where you add your game logic.
         # Use the "HoldKey(KEYCODE)" function to permanently press and hold down a key.
         # Use the "ReleaseKey(KEYCODE)" function to release a specific keyboard key.
@@ -79,32 +113,40 @@ def handle_message(message):
         ###################################
 
         # If the chat message is "left", then hold down the A key for 2 seconds
-        if msg == "left": 
-            HoldAndReleaseKey(A, 2)
+        actions = commandsToActionsDictionary.get(msg)["actions"]
 
-        # If the chat message is "right", then hold down the D key for 2 seconds
-        if msg == "right": 
-            HoldAndReleaseKey(D, 2)
+        for action in actions:
+            actionFn = action[0]
+            actionArgs = action[1:]
+            if actionFn:
+                actionFn(*actionArgs)
+        # if msg == "left": 
+        #     HoldAndReleaseKey(A, holdkeyDurationSeconds)
 
-        # If message is "drive", then permanently hold down the W key
-        if msg == "drive": 
-            ReleaseKey(S) #release brake key first
-            HoldKey(W) #start permanently driving
+        # # If the chat message is "right", then hold down the D key for 2 seconds
+        # if msg == "right": 
+        #     HoldAndReleaseKey(D, holdkeyDurationSeconds)
 
-        # If message is "reverse", then permanently hold down the S key
-        if msg == "reverse": 
-            ReleaseKey(W) #release drive key first
-            HoldKey(S) #start permanently reversing
+        # # If message is "drive", then permanently hold down the W key
+        # if msg == "drive": 
+        #     ReleaseKey(S) #release brake key first
+        #     HoldKey(W) #start permanently driving
+
+        # # If message is "reverse", then permanently hold down the S key
+        # if msg == "reverse": 
+        #     ReleaseKey(W) #release drive key first
+        #     HoldKey(S) #start permanently reversing
 
         # Release both the "drive" and "reverse" keys
-        if msg == "stop": 
-            ReleaseKey(W)
-            ReleaseKey(S)
+        # if msg == "stop": 
+        #     ReleaseKey(W)
+        #     ReleaseKey(S)
 
-        # Press the spacebar for 0.7 seconds
-        if msg == "brake": 
-            HoldAndReleaseKey(SPACE, 0.7)
+        # # Press the spacebar for 0.7 seconds
+        # if msg == "brake": 
+        #     HoldAndReleaseKey(SPACE, 0.7)
 
+        # these messages use mouse input which takes button="left" for the left button as the argument, not sure if it can work with *args
         # Press the left mouse button down for 1 second, then release it
         if msg == "shoot": 
             pydirectinput.mouseDown(button="left")
